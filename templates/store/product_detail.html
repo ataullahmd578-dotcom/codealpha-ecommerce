@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% load static currency %}
+
+{% block title %}{{ product.name }} — CodeAlpha Store{% endblock %}
+
+{% block content %}
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'store:product_list' %}">Shop</a>
+    <span>/</span>
+    <a href="{% url 'store:product_list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a>
+    <span>/</span>
+    <span>{{ product.name }}</span>
+  </nav>
+
+  <section class="detail-layout">
+    <div class="detail-gallery">
+      <img src="{% static product.image_path %}" alt="{{ product.name }}">
+    </div>
+
+    <div class="detail-info">
+      <span class="product-category">{{ product.category.name }}</span>
+      <h1>{{ product.name }}</h1>
+
+      <div class="detail-rating-row">
+        <span>&#9733; <strong>{{ product.rating }}</strong> / 5.0</span>
+        <span>SKU: {{ product.sku }}</span>
+        {% if product.in_stock %}
+          <span class="stock-pill stock-in">In Stock ({{ product.stock }} available)</span>
+        {% else %}
+          <span class="stock-pill stock-out">Out of Stock</span>
+        {% endif %}
+      </div>
+
+      <div class="detail-price-box">
+        <span class="detail-price">{{ product.price|inr }}</span>
+        {% if product.compare_at_price %}
+          <span class="price-compare">{{ product.compare_at_price|inr }}</span>
+          <span class="discount-tag">Save {{ product.discount_percent }}%</span>
+        {% endif %}
+      </div>
+
+      <p class="detail-description">{{ product.description }}</p>
+
+      {% if product.in_stock %}
+        <form action="{% url 'store:cart_add' product_id=product.id %}" method="post" class="detail-purchase-form js-add-to-cart">
+          {% csrf_token %}
+          <div class="qty-stepper js-qty-stepper">
+            <button type="button" class="js-qty-dec" aria-label="Decrease quantity">-</button>
+            <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" aria-label="Quantity">
+            <button type="button" class="js-qty-inc" aria-label="Increase quantity">+</button>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg">Add to Cart</button>
+          <a href="{% url 'store:cart_detail' %}" class="btn btn-outline btn-lg">Go to Cart</a>
+        </form>
+      {% else %}
+        <div class="detail-purchase-form">
+          <button type="button" class="btn btn-outline btn-lg" disabled>Currently Unavailable</button>
+        </div>
+      {% endif %}
+
+      {% if product.specs %}
+        <div class="specs-card">
+          <h3>Technical Specifications</h3>
+          <table class="specs-table">
+            <tbody>
+              {% for key, val in product.specs.items %}
+                <tr>
+                  <th>{{ key }}</th>
+                  <td>{{ val }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if related_products %}
+    <h2 class="section-heading">More in {{ product.category.name }}</h2>
+    <section class="product-grid">
+      {% for item in related_products %}
+        <article class="product-card">
+          <a href="{% url 'store:product_detail' slug=item.slug %}" class="product-thumb">
+            <img src="{% static item.image_path %}" alt="{{ item.name }}">
+          </a>
+          <div class="product-body">
+            <div class="product-meta">
+              <span class="product-category">{{ item.category.name }}</span>
+              <span>&#9733; {{ item.rating }}</span>
+            </div>
+            <h3 class="product-title">
+              <a href="{% url 'store:product_detail' slug=item.slug %}">{{ item.name }}</a>
+            </h3>
+            <div class="product-footer">
+              <span class="price-current">{{ item.price|inr }}</span>
+              <a href="{% url 'store:product_detail' slug=item.slug %}" class="btn btn-outline">View Details</a>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </section>
+  {% endif %}
+{% endblock %}

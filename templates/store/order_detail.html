@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load currency %}
+
+{% block title %}Order {{ order.order_number }} — CodeAlpha Store{% endblock %}
+
+{% block content %}
+  <div class="confirmation-banner">
+    <h1>Order {{ order.order_number }} Confirmed</h1>
+    <p style="margin: 0; color: #065f46;">
+      Placed on {{ order.created_at|date:"F j, Y, g:i a" }} &middot; Current status:
+      <strong>{{ order.get_status_display }}</strong>
+    </p>
+  </div>
+
+  <div class="split-layout">
+    <section class="panel">
+      <h2 style="margin-top: 0;">Items Ordered</h2>
+      <table class="specs-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Unit Price</th>
+            <th>Qty</th>
+            <th style="text-align: right;">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in order.items.all %}
+            <tr>
+              <td>
+                {% if item.product %}
+                  <a href="{% url 'store:product_detail' slug=item.product.slug %}" style="color: var(--accent);">
+                    {{ item.product_name }}
+                  </a>
+                {% else %}
+                  {{ item.product_name }}
+                {% endif %}
+              </td>
+              <td>{{ item.unit_price|inr }}</td>
+              <td>{{ item.quantity }}</td>
+              <td style="text-align: right;">{{ item.line_total|inr }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <aside class="panel">
+      <h2 style="margin-top: 0;">Summary &amp; Shipping</h2>
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <strong>{{ order.subtotal|inr }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>Shipping</span>
+        <strong>{% if order.shipping_cost == 0 %}Free{% else %}{{ order.shipping_cost|inr }}{% endif %}</strong>
+      </div>
+      <div class="summary-row">
+        <span>GST (18%)</span>
+        <strong>{{ order.tax_amount|inr }}</strong>
+      </div>
+      <div class="summary-row summary-total">
+        <span>Total Paid</span>
+        <span>{{ order.total_amount|inr }}</span>
+      </div>
+
+      <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 0.9rem;">
+        <div style="font-weight: 700; margin-bottom: 6px;">Delivering To</div>
+        <div>{{ order.full_name }}</div>
+        <div>{{ order.address_line }}</div>
+        <div>{{ order.city }}, {{ order.state }} {{ order.postal_code }}</div>
+        <div>{{ order.country }}</div>
+        <div style="color: var(--muted); margin-top: 6px;">
+          {{ order.email }} &middot; {{ order.phone }}
+        </div>
+        <div style="margin-top: 10px;">
+          <strong>Payment:</strong> {{ order.get_payment_method_display }}
+        </div>
+      </div>
+
+      <div style="margin-top: 20px; display: flex; gap: 10px;">
+        <a href="{% url 'store:order_list' %}" class="btn btn-outline btn-block">All Orders</a>
+        <a href="{% url 'store:product_list' %}" class="btn btn-primary btn-block">Keep Shopping</a>
+      </div>
+    </aside>
+  </div>
+{% endblock %}

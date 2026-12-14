@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% load currency %}
+
+{% block title %}Checkout — CodeAlpha Store{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <h1>Checkout</h1>
+    <a href="{% url 'store:cart_detail' %}" class="btn btn-outline">Back to Cart</a>
+  </div>
+
+  <div class="split-layout">
+    <section class="panel">
+      <h2 style="margin-top: 0;">Shipping &amp; Payment Details</h2>
+      <form method="post" action="{% url 'store:checkout' %}">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-error">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="{{ form.full_name.id_for_label }}">Full Name</label>
+            {{ form.full_name }}
+            {% for err in form.full_name.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.email.id_for_label }}">Email</label>
+            {{ form.email }}
+            {% for err in form.email.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.phone.id_for_label }}">Phone Number</label>
+            {{ form.phone }}
+            {% for err in form.phone.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.country.id_for_label }}">Country</label>
+            {{ form.country }}
+            {% for err in form.country.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+          </div>
+
+          <div class="form-group full">
+            <label for="{{ form.address_line.id_for_label }}">Street Address</label>
+            {{ form.address_line }}
+            {% for err in form.address_line.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.city.id_for_label }}">City</label>
+            {{ form.city }}
+            {% for err in form.city.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.state.id_for_label }}">State / Province</label>
+            {{ form.state }}
+            {% for err in form.state.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.postal_code.id_for_label }}">Postal Code</label>
+            {{ form.postal_code }}
+            {% for err in form.postal_code.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+          </div>
+
+          <div class="form-group full">
+            <label>Payment Method</label>
+            <div class="payment-options">
+              {% for radio in form.payment_method %}
+                <label class="payment-option">
+                  {{ radio.tag }}
+                  <span>{{ radio.choice_label }}</span>
+                </label>
+              {% endfor %}
+            </div>
+            {% for err in form.payment_method.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+          </div>
+
+          <div class="form-group full">
+            <label for="{{ form.notes.id_for_label }}">Delivery Notes (Optional)</label>
+            {{ form.notes }}
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block">
+          Place Order &middot; {{ summary.total_amount|inr }}
+        </button>
+      </form>
+    </section>
+
+    <aside class="panel">
+      <h2 style="margin-top: 0;">Order Review ({{ summary.total_items }} item{{ summary.total_items|pluralize }})</h2>
+      <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;">
+        {% for item in items %}
+          <div style="display: flex; justify-content: space-between; gap: 10px; font-size: 0.92rem;">
+            <span>{{ item.quantity }} &times; {{ item.product.name }}</span>
+            <strong>{{ item.line_total|inr }}</strong>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <strong>{{ summary.subtotal|inr }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>Shipping</span>
+        <strong>{% if summary.shipping_cost == 0 %}Free{% else %}{{ summary.shipping_cost|inr }}{% endif %}</strong>
+      </div>
+      <div class="summary-row">
+        <span>GST (18%)</span>
+        <strong>{{ summary.tax_amount|inr }}</strong>
+      </div>
+      <div class="summary-row summary-total">
+        <span>Grand Total</span>
+        <span>{{ summary.total_amount|inr }}</span>
+      </div>
+    </aside>
+  </div>
+{% endblock %}

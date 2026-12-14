@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% load static currency %}
+
+{% block title %}Shopping Cart — CodeAlpha Store{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <h1>Shopping Cart</h1>
+    <a href="{% url 'store:product_list' %}" class="btn btn-outline">Continue Shopping</a>
+  </div>
+
+  {% if items %}
+    <div class="split-layout">
+      <section class="panel">
+        <div class="cart-items-list">
+          {% for item in items %}
+            <div class="cart-item-row">
+              <a href="{% url 'store:product_detail' slug=item.product.slug %}">
+                <img src="{% static item.product.image_path %}" alt="{{ item.product.name }}" class="cart-item-img">
+              </a>
+
+              <div class="cart-item-info">
+                <h3>
+                  <a href="{% url 'store:product_detail' slug=item.product.slug %}">{{ item.product.name }}</a>
+                </h3>
+                <div class="cart-item-meta">
+                  {{ item.product.price|inr }} each &middot; {{ item.product.stock }} in stock
+                </div>
+                <div style="margin-top: 10px;">
+                  <form action="{% url 'store:cart_update' item_id=item.id %}" method="post" class="js-cart-update-form" style="display:inline-flex;">
+                    {% csrf_token %}
+                    <div class="qty-stepper js-qty-stepper">
+                      <button type="button" class="js-qty-dec" aria-label="Decrease quantity">-</button>
+                      <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}" aria-label="Quantity">
+                      <button type="button" class="js-qty-inc" aria-label="Increase quantity">+</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+
+              <div class="cart-item-actions">
+                <div class="cart-line-total js-line-total">{{ item.line_total|inr }}</div>
+                <form action="{% url 'store:cart_remove' item_id=item.id %}" method="post" class="js-cart-remove-form">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-ghost">Remove</button>
+                </form>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <aside class="panel">
+        <h2 style="margin-top: 0;">Order Summary</h2>
+
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <strong id="summary-subtotal">{{ summary.subtotal|inr }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Shipping</span>
+          <strong id="summary-shipping">
+            {% if summary.shipping_cost == 0 %}Free{% else %}{{ summary.shipping_cost|inr }}{% endif %}
+          </strong>
+        </div>
+        <div class="summary-row">
+          <span>Estimated GST (18%)</span>
+          <strong id="summary-tax">{{ summary.tax_amount|inr }}</strong>
+        </div>
+        <div class="summary-row summary-total">
+          <span>Total</span>
+          <span id="summary-total">{{ summary.total_amount|inr }}</span>
+        </div>
+
+        <div class="shipping-notice" id="shipping-notice">
+          {% if summary.free_shipping_remaining > 0 %}
+            Add {{ summary.free_shipping_remaining|inr }} more for free shipping.
+          {% else %}
+            You unlocked free standard shipping!
+          {% endif %}
+        </div>
+
+        <a href="{% url 'store:checkout' %}" class="btn btn-primary btn-lg btn-block">
+          Proceed to Checkout
+        </a>
+        {% if not user.is_authenticated %}
+          <p style="font-size: 0.84rem; color: var(--muted); margin: 12px 0 0; text-align: center;">
+            You'll be asked to sign in or register at checkout (your cart items stay saved).
+          </p>
+        {% endif %}
+      </aside>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h2>Your shopping cart is empty</h2>
+      <p>Browse our catalog to add headphones, keyboards, or desk gear to your cart.</p>
+      <a href="{% url 'store:product_list' %}" class="btn btn-primary btn-lg">Explore Products</a>
+    </div>
+  {% endif %}
+{% endblock %}

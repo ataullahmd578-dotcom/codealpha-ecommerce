@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% load static currency %}
+
+{% block title %}
+  {% if active_category %}{{ active_category.name }} — {% endif %}CodeAlpha Store
+{% endblock %}
+
+{% block content %}
+  <section class="hero-banner">
+    <div>
+      <span class="hero-eyebrow">Curated Tech &amp; Workspace Gear</span>
+      <h1>Tools engineered for everyday craft.</h1>
+      <p>Explore thoughtfully designed audio, mechanical keyboards, and carry essentials backed by fast dispatch and verified stock.</p>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <strong>&#8377;999+</strong>
+        <span>Free shipping threshold</span>
+      </div>
+      <div class="hero-stat">
+        <strong>30-Day</strong>
+        <span>Hassle-free returns</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="catalog-toolbar">
+    <div class="category-pills">
+      <a href="{% url 'store:product_list' %}{% if search_query %}?q={{ search_query|urlencode }}{% endif %}" class="pill {% if not active_category %}active{% endif %}">
+        All Products
+      </a>
+      {% for cat in categories %}
+        <a
+          href="{% url 'store:product_list' %}?category={{ cat.slug }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}"
+          class="pill {% if active_category and active_category.id == cat.id %}active{% endif %}"
+        >
+          {{ cat.name }}
+        </a>
+      {% endfor %}
+    </div>
+
+    <div class="sort-controls">
+      <span class="results-count">{{ total_results }} item{{ total_results|pluralize }}</span>
+      <form method="get" action="{% url 'store:product_list' %}">
+        {% if active_category %}
+          <input type="hidden" name="category" value="{{ active_category.slug }}">
+        {% endif %}
+        {% if search_query %}
+          <input type="hidden" name="q" value="{{ search_query }}">
+        {% endif %}
+        <select name="sort" class="select-input" onchange="this.form.submit()" aria-label="Sort products">
+          <option value="featured" {% if sort_by == 'featured' %}selected{% endif %}>Sort: Featured</option>
+          <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+          <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+          <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>Highest Rated</option>
+        </select>
+      </form>
+    </div>
+  </section>
+
+  {% if products %}
+    <section class="product-grid">
+      {% for product in products %}
+        <article class="product-card">
+          <a href="{% url 'store:product_detail' slug=product.slug %}" class="product-thumb">
+            {% if product.badge %}
+              <span class="product-badge">{{ product.badge }}</span>
+            {% endif %}
+            <img src="{% static product.image_path %}" alt="{{ product.name }}">
+          </a>
+
+          <div class="product-body">
+            <div class="product-meta">
+              <span class="product-category">{{ product.category.name }}</span>
+              <span>&#9733; {{ product.rating }}</span>
+            </div>
+
+            <h2 class="product-title">
+              <a href="{% url 'store:product_detail' slug=product.slug %}">{{ product.name }}</a>
+            </h2>
+
+            <p class="product-desc">{{ product.short_description }}</p>
+
+            <div class="product-footer">
+              <div class="price-group">
+                <span class="price-current">{{ product.price|inr }}</span>
+                {% if product.compare_at_price %}
+                  <span class="price-compare">{{ product.compare_at_price|inr }}</span>
+                {% endif %}
+              </div>
+
+              {% if product.in_stock %}
+                <form action="{% url 'store:cart_add' product_id=product.id %}" method="post" class="js-add-to-cart">
+                  {% csrf_token %}
+                  <input type="hidden" name="quantity" value="1">
+                  <button type="submit" class="btn btn-primary">Add to Cart</button>
+                </form>
+              {% else %}
+                <button type="button" class="btn btn-outline" disabled>Out of Stock</button>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </section>
+  {% else %}
+    <div class="empty-state">
+      <h2>No products matched your search</h2>
+      <p>Try clearing your filters or searching for another keyword.</p>
+      <a href="{% url 'store:product_list' %}" class="btn btn-primary">Reset Catalog</a>
+    </div>
+  {% endif %}
+{% endblock %}

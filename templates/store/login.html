@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign In — CodeAlpha Store{% endblock %}
+
+{% block content %}
+  <div class="auth-wrapper">
+    <section class="panel">
+      <h1 style="margin: 0 0 6px;">Sign In</h1>
+      <p style="margin: 0 0 20px; color: var(--muted); font-size: 0.92rem;">
+        Access your orders and synced shopping cart.
+      </p>
+
+      <form method="post" action="{% url 'store:login' %}">
+        {% csrf_token %}
+        {% if next %}
+          <input type="hidden" name="next" value="{{ next }}">
+        {% endif %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-error" style="margin-bottom: 14px;">
+            {{ form.non_field_errors }}
+          </div>
+        {% endif %}
+
+        <div class="form-group">
+          <label for="{{ form.username.id_for_label }}">Username</label>
+          {{ form.username }}
+          {% for err in form.username.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.password.id_for_label }}">Password</label>
+          {{ form.password }}
+          {% for err in form.password.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block">Sign In</button>
+      </form>
+
+      <p style="margin: 18px 0 0; text-align: center; font-size: 0.9rem; color: var(--muted);">
+        New to CodeAlpha Store?
+        <a href="{% url 'store:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}" style="color: var(--accent); font-weight: 600;">
+          Create an account
+        </a>
+      </p>
+    </section>
+  </div>
+{% endblock %}

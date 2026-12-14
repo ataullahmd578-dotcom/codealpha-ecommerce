@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Account — CodeAlpha Store{% endblock %}
+
+{% block content %}
+  <div class="auth-wrapper">
+    <section class="panel">
+      <h1 style="margin: 0 0 6px;">Create Account</h1>
+      <p style="margin: 0 0 20px; color: var(--muted); font-size: 0.92rem;">
+        Register to save your cart, place orders, and track order history.
+      </p>
+
+      <form method="post" action="{% url 'store:register' %}">
+        {% csrf_token %}
+        {% if next %}
+          <input type="hidden" name="next" value="{{ next }}">
+        {% endif %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-error" style="margin-bottom: 14px;">
+            {{ form.non_field_errors }}
+          </div>
+        {% endif %}
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="{{ form.first_name.id_for_label }}">First Name</label>
+            {{ form.first_name }}
+            {% for err in form.first_name.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.last_name.id_for_label }}">Last Name</label>
+            {{ form.last_name }}
+            {% for err in form.last_name.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.username.id_for_label }}">Username</label>
+          {{ form.username }}
+          {% for err in form.username.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.email.id_for_label }}">Email</label>
+          {{ form.email }}
+          {% for err in form.email.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.password1.id_for_label }}">Password</label>
+          {{ form.password1 }}
+          {% for err in form.password1.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.password2.id_for_label }}">Confirm Password</label>
+          {{ form.password2 }}
+          {% for err in form.password2.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block">Create Account</button>
+      </form>
+
+      <p style="margin: 18px 0 0; text-align: center; font-size: 0.9rem; color: var(--muted);">
+        Already have an account?
+        <a href="{% url 'store:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}" style="color: var(--accent); font-weight: 600;">
+          Sign in
+        </a>
+      </p>
+    </section>
+  </div>
+{% endblock %}
